@@ -149,3 +149,19 @@ body .profile-lead .profile-slogan{font:400 clamp(1.3rem,2.6vw,1.9rem)/1.35 Geor
 .office-card{margin-top:20px}
 @media(max-width:640px){.profile-facts{grid-template-columns:repeat(2,1fr)}.profile-facts li:nth-child(3){padding-left:0;border-left:0}.profile-facts li:nth-child(n+3){border-top:1px solid var(--water-line)}}/* project cards without published photos (Nov 2026) */
 .pc-empty{display:flex;align-items:flex-end;aspect-ratio:5/3;padding:16px;border-radius:8px 8px 0 0;background:repeating-linear-gradient(135deg,#eaf5f6 0 14px,#e1eff0 14px 28px);color:#436270;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+/* Home banner */
+.aia-in{max-width:1180px;margin:0 auto;padding:0 5%}
+.aia-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:14px 30px;border-radius:999px;background:#e8742f;color:#fff;font-size:17px;font-weight:700;letter-spacing:.04em;box-shadow:0 10px 24px #e8742f55;transition:transform .2s,background .2s}
+.aia-btn:hover{transform:translateY(-2px);background:#c95c1d}
+.aia-banner{background:linear-gradient(90deg,#0f3440,#1f6a6f);color:#fff}
+.aia-banner .aia-in{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-top:22px;padding-bottom:22px;flex-wrap:wrap}
+.aia-banner p{margin:0;font-size:clamp(16px,2vw,20px);font-weight:700}
+.aia-banner small{display:block;font-weight:400;font-size:13px;color:#bcd8d8;margin-top:4px}
+.aia-banner .aia-btn{min-height:48px;padding:12px 26px;font-size:16px}
+
+/* Floating button on every page */
+.ai-fab{position:fixed;right:20px;bottom:22px;z-index:80;display:inline-flex;align-items:center;gap:8px;padding:13px 20px;border-radius:999px;background:#e8742f;color:#fff;font:700 15px/1.2 "PingFang SC","Microsoft YaHei",Arial,sans-serif;letter-spacing:.04em;box-shadow:0 10px 26px #0f344066;transition:transform .2s,background .2s}
+.ai-fab:hover{transform:translateY(-2px);background:#c95c1d}
+.ai-fab small{font-weight:500;font-size:11px;opacity:.9}
+@media(max-width:600px){.ai-fab{right:12px;bottom:14px;padding:11px 16px;font-size:14px}.ai-fab small{display:none}}
+@media print{.ai-fab{display:none}}

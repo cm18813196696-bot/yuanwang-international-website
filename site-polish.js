@@ -34,3 +34,12 @@
   pane.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu));
   matchMedia('(max-width: 1100px)').addEventListener('change', closeMenu);
 })();
+
+(() => {
+  if (/ai-assessment\.html$/.test(location.pathname) || document.querySelector('.ai-fab')) return;
+  const a = document.createElement('a');
+  a.className = 'ai-fab'; a.href = 'ai-assessment.html';
+  a.setAttribute('aria-label', '温泉项目免费体检 Free hot spring project check');
+  a.innerHTML = '免费体检 <small>Free check</small> →';
+  document.body.appendChild(a);
+})();

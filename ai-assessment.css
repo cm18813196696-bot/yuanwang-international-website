@@ -1,0 +1,40 @@
+/* AI hot spring project assessment page + site-wide entry points */
+.aia{--aia-ink:#0f3440;--aia-muted:#557177;--aia-line:#c9dcdc;--aia-cta:#e8742f;--aia-cta-dark:#c95c1d;background:#f4f8f6;color:var(--aia-ink)}
+.aia-hero{padding:72px 0 56px;background:linear-gradient(135deg,#0f3440 0%,#174c58 60%,#1f6a6f 100%);color:#fff}
+.aia-hero .overline{color:#9fe0d6}
+.aia-hero h1{font:700 clamp(30px,4.6vw,54px)/1.2 "PingFang SC","Microsoft YaHei",Georgia,serif;margin:14px 0 10px;letter-spacing:.01em}
+.aia-hero .aia-slogan{font-size:clamp(19px,2.4vw,26px);color:#ffd8bd;font-weight:600;margin:0 0 6px}
+.aia-hero .aia-en{font-size:14px;color:#bcd8d8;margin:0 0 28px}
+.aia-actions{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.aia-btn.ghost{background:transparent;border:1.5px solid #ffffffb3;box-shadow:none}
+.aia-btn.ghost:hover{background:#ffffff1f}
+.aia-note{font-size:13px;color:#bcd8d8;margin-top:14px}
+.aia-sec{padding:56px 0}
+.aia-sec h2{font:700 clamp(24px,3vw,34px)/1.3 "PingFang SC","Microsoft YaHei",serif;margin:0 0 6px}
+.aia-sec .aia-sub{color:var(--aia-muted);margin:0 0 28px}
+.aia-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.aia-card{background:#fff;border:1px solid var(--aia-line);border-radius:16px;padding:28px}
+.aia-card b{display:inline-block;font-size:12px;letter-spacing:.14em;color:var(--aia-cta);margin-bottom:8px}
+.aia-card h3{font-size:22px;margin:0 0 10px}
+.aia-card ul{margin:0;padding-left:20px;color:var(--aia-muted);line-height:1.9}
+.aia-calc{display:grid;grid-template-columns:1.1fr .9fr;gap:24px;align-items:start}
+.aia-form{background:#fff;border:1px solid var(--aia-line);border-radius:16px;padding:26px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
+.aia-form label{display:grid;gap:6px;font-size:14px;font-weight:600}
+.aia-form label span{font-weight:400;color:var(--aia-muted);font-size:12px}
+.aia-form input{width:100%;min-height:44px;padding:8px 12px;border:1px solid #b6cccc;border-radius:10px;background:#fbfdfc;color:var(--aia-ink);font-size:16px}
+.aia-form input:focus{outline:2px solid #2e8c86;border-color:transparent}
+.aia-result{background:#0f3440;color:#fff;border-radius:16px;padding:26px;position:sticky;top:96px}
+.aia-result h3{margin:0 0 16px;font-size:18px;color:#9fe0d6}
+.aia-kpi{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #ffffff22;font-size:15px}
+.aia-kpi strong{font-size:20px}
+.aia-kpi.main strong{font-size:30px;color:#ffd8bd}
+.aia-result p{font-size:12px;color:#bcd8d8;margin:14px 0 18px}
+.aia-result .aia-btn{width:100%}
+.aia-wechat{background:#fff7f0;border:2px solid var(--aia-cta);border-radius:18px;padding:30px;display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center}
+.aia-wechat h2{margin:0 0 8px}
+.aia-wechat .aia-num{font-size:clamp(26px,3.4vw,36px);font-weight:800;color:var(--aia-cta);letter-spacing:.04em}
+.aia-wechat p{margin:6px 0;color:var(--aia-muted)}
+.aia-copy{border:0;cursor:pointer}
+.aia-small{font-size:12px;color:var(--aia-muted)}
+@media(max-width:860px){.aia-cards,.aia-calc,.aia-wechat{grid-template-columns:1fr}.aia-form{grid-template-columns:1fr}.aia-result{position:static}.aia-btn{width:100%}}
+
