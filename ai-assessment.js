@@ -1,6 +1,29 @@
 (() => {
-  // 扣子智能体的分享链接。拿到链接后只改这一行，整个网站的“打开智能体”按钮都会生效。
-  const AGENT_URL = '';
+  // 各平台智能体链接：拿到哪个就填哪个，网站、二维码、所有视频和文章的入口会自动更新。
+  // 只改这里，不用改别的地方。没填的平台不显示。
+  const PLATFORMS = [
+    { name: '豆包', url: '' },
+    { name: '扣子', url: '' },
+    { name: '千问', url: '' },
+    { name: 'WorkBuddy', url: '' },
+    { name: '文心 / 百度', url: '' }
+  ];
+  const live = PLATFORMS.filter(p => p.url);
+  const AGENT_URL = live.length ? live[0].url : '';
+  const box = document.getElementById('aia-platforms');
+  if (box) {
+    if (live.length) {
+      box.innerHTML = '<p class="aia-plat-title">选一个你常用的 AI 打开（免费）</p>';
+      live.forEach(p => {
+        const a = document.createElement('a');
+        a.className = 'aia-plat'; a.href = p.url; a.target = '_blank'; a.rel = 'noopener';
+        a.textContent = '在' + p.name + '里打开 →';
+        box.appendChild(a);
+      });
+    } else {
+      box.innerHTML = '<p class="aia-plat-title">智能体正在豆包、千问等平台上架中，先用下面的网页版快速测算。</p>';
+    }
+  }
 
   const $ = id => document.getElementById(id);
   const links = document.querySelectorAll('[data-agent-link]');

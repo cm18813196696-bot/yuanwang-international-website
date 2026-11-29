@@ -37,4 +37,8 @@
 .aia-copy{border:0;cursor:pointer}
 .aia-small{font-size:12px;color:var(--aia-muted)}
 @media(max-width:860px){.aia-cards,.aia-calc,.aia-wechat{grid-template-columns:1fr}.aia-form{grid-template-columns:1fr}.aia-result{position:static}.aia-btn{width:100%}}
-
+.aia-platforms{margin-top:22px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.aia-plat-title{width:100%;margin:0 0 4px;font-size:14px;color:#ffd8bd}
+.aia-plat{display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;border-radius:999px;background:#ffffff;color:#0f3440;font-weight:700;font-size:15px}
+.aia-plat:hover{background:#ffd8bd}
+@media(max-width:860px){.aia-plat{flex:1 1 45%;justify-content:center}}
