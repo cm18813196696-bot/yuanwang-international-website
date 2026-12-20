@@ -8,7 +8,7 @@
  * TOKEN_URL 为空或令牌服务出错时，聊天框不出现，网站其他部分不受影响。
  */
 (() => {
-  const TOKEN_URL = '';
+  const TOKEN_URL = 'https://quanshu-token.onrender.com/token';
 
   const BOT_ID = '7721278108246474787';
   const SDK_URL = 'https://lf-lite-trae.toscdn.com/obj/unpkg/flow-platform/chat-app-sdk/1.2.0-beta.19/libs/cn/index.js';

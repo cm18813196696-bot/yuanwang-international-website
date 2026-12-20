@@ -17,6 +17,8 @@ const http = require('http');
 const crypto = require('crypto');
 
 const API_HOST = 'api-lite.trae.cn';
+// 注意：JWT 的 aud 必须是 api.coze.cn（官方文档写的 api-lite.trae.cn 实测会返回 401 verify jwt token error）
+const JWT_AUD = process.env.COZE_JWT_AUD || 'api.coze.cn';
 const APP_ID = process.env.COZE_APP_ID || '';
 const KID = process.env.COZE_KID || '';
 const PRIVATE_KEY = (process.env.COZE_PRIVATE_KEY || '').replace(/\\n/g, '\n');
@@ -25,23 +27,9 @@ const ALLOWED = (process.env.ALLOWED_ORIGINS || 'https://www.yuanwangspa.com,htt
 const MAX_PER_HOUR = Number(process.env.MAX_PER_HOUR || 30);
 const PORT = Number(process.env.PORT || 10000);
 
-// 自检：用私钥推出公钥，算两种常见指纹，看是否和 COZE_KID 一致（只返回 true/false，不暴露密钥）
-function keyCheck() {
-  try {
-    const pub = crypto.createPublicKey(crypto.createPrivateKey(PRIVATE_KEY));
-    const jwk = pub.export({ format: 'jwk' });
-    const thumb = crypto.createHash('sha256').update(JSON.stringify({ e: jwk.e, kty: jwk.kty, n: jwk.n })).digest();
-    const spki = crypto.createHash('sha256').update(pub.export({ type: 'spki', format: 'der' })).digest();
-    const enc = b => b.toString('base64').replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
-    return { keyParsed: true, kidMatchesJwkThumbprint: enc(thumb) === KID, kidMatchesSpkiSha256: enc(spki) === KID };
-  } catch (e) {
-    return { keyParsed: false };
-  }
-}
-
 const b64url = buf => Buffer.from(buf).toString('base64').replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
 
-function signJwt(sessionName, aud = API_HOST) {
+function signJwt(sessionName, aud = JWT_AUD) {
   const now = Math.floor(Date.now() / 1000);
   const header = { alg: 'RS256', typ: 'JWT', kid: KID };
   const payload = {
@@ -97,25 +85,7 @@ const server = http.createServer(async (req, res) => {
   const origin = req.headers.origin && ALLOWED.includes(req.headers.origin) ? req.headers.origin : '';
 
   if (req.method === 'OPTIONS') return send(res, 204, {}, origin);
-  if (url.pathname === '/health') return send(res, 200, { ok: true, configured: Boolean(APP_ID && KID && PRIVATE_KEY), appIdLength: APP_ID.length, ...keyCheck() }, origin);
-  // 临时诊断：试几种 API 地址组合，只返回状态码和错误码，不返回令牌。排查完删除。
-  if (url.pathname === '/diag') {
-    const out = [];
-    for (const host of ['api-lite.trae.cn', 'api.coze.cn']) {
-      for (const aud of ['api-lite.trae.cn', 'api.coze.cn']) {
-        try {
-          const r = await fetch(`https://${host}/api/permission/oauth2/token`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + signJwt('diag_check', aud) },
-            body: JSON.stringify({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', duration_seconds: 900 })
-          });
-          const d = await r.json().catch(() => ({}));
-          out.push({ host, aud, status: r.status, ok: Boolean(d.access_token), error: d.error_code || d.error || '', msg: String(d.error_message || d.msg || '').slice(0, 120) });
-        } catch (e) { out.push({ host, aud, fail: e.message }); }
-      }
-    }
-    return send(res, 200, out, origin);
-  }
+  if (url.pathname === '/health') return send(res, 200, { ok: true, configured: Boolean(APP_ID && KID && PRIVATE_KEY) }, origin);
   if (url.pathname !== '/token' || req.method !== 'GET') return send(res, 404, { error: 'not found' }, origin);
 
   if (!origin) return send(res, 403, { error: 'origin not allowed' }, '');
