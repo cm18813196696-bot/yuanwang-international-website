@@ -1,0 +1,9 @@
+{
+  "name": "quanshu-token-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Issues short-lived TRAE Lite (Coze) access tokens for the 泉叔 chat widget on yuanwangspa.com",
+  "main": "server.js",
+  "engines": { "node": ">=18" },
+  "scripts": { "start": "node server.js" }
+}
