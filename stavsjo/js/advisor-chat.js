@@ -53,6 +53,32 @@
     style.textContent = '.float{bottom:96px!important}.totop{bottom:160px!important}';
     document.head.appendChild(style);
 
+    // The China build of the SDK ships only Chinese UI strings; with lang 'en' it shows raw keys.
+    // Replace those keys with English text whenever they appear.
+    const EN = {
+      chatInputPlaceholder: 'Type your message…',
+      web_sdk_official_banner: 'AI-generated answers, for reference only',
+      chat_GenAI_tips: 'AI-generated answers, for reference only',
+      web_sdk_retry_notification: 'Please try again in a moment.',
+      coze_home_stop_btn: 'Stop',
+      chat_input_hover_tip_voice_input_button: 'Voice input',
+      web_sdk_conversation_default_name: 'New conversation'
+    };
+    const fix = root => {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        const k = n.nodeValue.trim();
+        if (EN[k]) n.nodeValue = EN[k];
+      }
+      root.querySelectorAll && root.querySelectorAll('[placeholder],[title],[aria-label]').forEach(el => {
+        ['placeholder', 'title', 'aria-label'].forEach(a => { const v = el.getAttribute(a); if (v && EN[v]) el.setAttribute(a, EN[v]); });
+      });
+    };
+    new MutationObserver(muts => muts.forEach(m => {
+      if (m.type === 'characterData') { const k = m.target.nodeValue.trim(); if (EN[k]) m.target.nodeValue = EN[k]; }
+      m.addedNodes.forEach(node => { if (node.nodeType === 1) fix(node); else if (node.nodeType === 3 && EN[node.nodeValue.trim()]) node.nodeValue = EN[node.nodeValue.trim()]; });
+    })).observe(document.body, { childList: true, subtree: true, characterData: true });
+
     const title = 'STAVSJÖ Product Advisor';
     const mobile = window.innerWidth < 600;
     new window.CozeWebSDK.WebChatClient({
