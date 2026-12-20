@@ -41,12 +41,12 @@ function keyCheck() {
 
 const b64url = buf => Buffer.from(buf).toString('base64').replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
 
-function signJwt(sessionName) {
+function signJwt(sessionName, aud = API_HOST) {
   const now = Math.floor(Date.now() / 1000);
   const header = { alg: 'RS256', typ: 'JWT', kid: KID };
   const payload = {
     iss: APP_ID,
-    aud: API_HOST,
+    aud,
     iat: now,
     exp: now + 300,
     jti: crypto.randomBytes(24).toString('hex'),
@@ -98,6 +98,24 @@ const server = http.createServer(async (req, res) => {
 
   if (req.method === 'OPTIONS') return send(res, 204, {}, origin);
   if (url.pathname === '/health') return send(res, 200, { ok: true, configured: Boolean(APP_ID && KID && PRIVATE_KEY), appIdLength: APP_ID.length, ...keyCheck() }, origin);
+  // 临时诊断：试几种 API 地址组合，只返回状态码和错误码，不返回令牌。排查完删除。
+  if (url.pathname === '/diag') {
+    const out = [];
+    for (const host of ['api-lite.trae.cn', 'api.coze.cn']) {
+      for (const aud of ['api-lite.trae.cn', 'api.coze.cn']) {
+        try {
+          const r = await fetch(`https://${host}/api/permission/oauth2/token`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + signJwt('diag_check', aud) },
+            body: JSON.stringify({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', duration_seconds: 900 })
+          });
+          const d = await r.json().catch(() => ({}));
+          out.push({ host, aud, status: r.status, ok: Boolean(d.access_token), error: d.error_code || d.error || '', msg: String(d.error_message || d.msg || '').slice(0, 120) });
+        } catch (e) { out.push({ host, aud, fail: e.message }); }
+      }
+    }
+    return send(res, 200, out, origin);
+  }
   if (url.pathname !== '/token' || req.method !== 'GET') return send(res, 404, { error: 'not found' }, origin);
 
   if (!origin) return send(res, 403, { error: 'origin not allowed' }, '');
