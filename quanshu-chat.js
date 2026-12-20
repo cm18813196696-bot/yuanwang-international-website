@@ -63,7 +63,7 @@
       config: { bot_id: BOT_ID },
       componentProps: { title },
       ui: {
-        base: { layout: mobile ? 'mobile' : 'pc', zIndex: 1000 },
+        base: { layout: mobile ? 'mobile' : 'pc', lang: 'zh-CN', zIndex: 1000 },
         chatBot: { title, width: mobile ? window.innerWidth : 420 }
       },
       auth: {
