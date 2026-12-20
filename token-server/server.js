@@ -25,6 +25,20 @@ const ALLOWED = (process.env.ALLOWED_ORIGINS || 'https://www.yuanwangspa.com,htt
 const MAX_PER_HOUR = Number(process.env.MAX_PER_HOUR || 30);
 const PORT = Number(process.env.PORT || 10000);
 
+// 自检：用私钥推出公钥，算两种常见指纹，看是否和 COZE_KID 一致（只返回 true/false，不暴露密钥）
+function keyCheck() {
+  try {
+    const pub = crypto.createPublicKey(crypto.createPrivateKey(PRIVATE_KEY));
+    const jwk = pub.export({ format: 'jwk' });
+    const thumb = crypto.createHash('sha256').update(JSON.stringify({ e: jwk.e, kty: jwk.kty, n: jwk.n })).digest();
+    const spki = crypto.createHash('sha256').update(pub.export({ type: 'spki', format: 'der' })).digest();
+    const enc = b => b.toString('base64').replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
+    return { keyParsed: true, kidMatchesJwkThumbprint: enc(thumb) === KID, kidMatchesSpkiSha256: enc(spki) === KID };
+  } catch (e) {
+    return { keyParsed: false };
+  }
+}
+
 const b64url = buf => Buffer.from(buf).toString('base64').replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
 
 function signJwt(sessionName) {
@@ -83,7 +97,7 @@ const server = http.createServer(async (req, res) => {
   const origin = req.headers.origin && ALLOWED.includes(req.headers.origin) ? req.headers.origin : '';
 
   if (req.method === 'OPTIONS') return send(res, 204, {}, origin);
-  if (url.pathname === '/health') return send(res, 200, { ok: true, configured: Boolean(APP_ID && KID && PRIVATE_KEY) }, origin);
+  if (url.pathname === '/health') return send(res, 200, { ok: true, configured: Boolean(APP_ID && KID && PRIVATE_KEY), appIdLength: APP_ID.length, ...keyCheck() }, origin);
   if (url.pathname !== '/token' || req.method !== 'GET') return send(res, 404, { error: 'not found' }, origin);
 
   if (!origin) return send(res, 403, { error: 'origin not allowed' }, '');
